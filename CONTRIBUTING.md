@@ -27,22 +27,16 @@ When opening a bug report, please include as much of the following information a
 - Operating system (e.g. Raspberry Pi OS, Docker, macOS)
 - Relevant Homebridge log output
 
-If possible, also test whether your radio responds to:
-
-```
-http://<radio-ip>/fsapi/GET/netRemote.sys.info.friendlyName
-```
-
-This helps determine FSAPI compatibility quickly.
+Remove PINs, request URLs, private addresses and tokens before posting. For security issues use [private reporting](https://github.com/boikedamhuis/homebridge-frontier-silicon/security/advisories/new).
 
 ---
 
 ## Device compatibility reports
 
-If you successfully use this plugin with a radio that is not listed in the README, please open an issue and include:
+If you successfully use this plugin with a radio that is not listed in the [compatibility guide](docs/radios.md), please open an issue and include:
 
 - Brand and model
-- Which features work (power, volume, presets)
+- Which features work (power, volume, inputs, presets)
 - Which features do not work (if any)
 
 This helps extend the supported device list.
@@ -51,7 +45,7 @@ This helps extend the supported device list.
 
 ## Pull requests
 
-Pull requests are welcome!
+Run `npm ci` and `npm test` before submitting a pull request. The automated tests use simulated radio responses. Mention which features you verified on hardware.
 
 Please follow these guidelines:
 - Keep changes focused and small

@@ -1,140 +1,23 @@
+# Frontier Silicon Radio for Homebridge
 
 [![npm version](https://img.shields.io/npm/v/homebridge-frontier-silicon-plugin)](https://www.npmjs.com/package/homebridge-frontier-silicon-plugin)
+[![Homebridge Checks](https://github.com/boikedamhuis/homebridge-frontier-silicon/actions/workflows/homebridge-checks.yml/badge.svg?branch=master)](https://github.com/boikedamhuis/homebridge-frontier-silicon/actions/workflows/homebridge-checks.yml)
 [![npm downloads](https://img.shields.io/npm/dm/homebridge-frontier-silicon-plugin)](https://www.npmjs.com/package/homebridge-frontier-silicon-plugin)
-[![npm total downloads](https://img.shields.io/npm/dt/homebridge-frontier-silicon-plugin)](https://www.npmjs.com/package/homebridge-frontier-silicon-plugin)
-![node](https://img.shields.io/node/v/homebridge-frontier-silicon-plugin)
-[![GitHub stars](https://img.shields.io/github/stars/boikedamhuis/homebridge-frontier-silicon)](https://github.com/boikedamhuis/homebridge-frontier-silicon/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/boikedamhuis/homebridge-frontier-silicon)](https://github.com/boikedamhuis/homebridge-frontier-silicon/issues)
-[![license](https://img.shields.io/npm/l/homebridge-frontier-silicon-plugin)](LICENSE)
 
-## ❤️ Support this project
+Control a Frontier Silicon internet or DAB+ radio from Apple Home. Switch it on, adjust the volume, choose a source or recall a saved station. Homebridge talks directly to the radio over your local network using FSAPI (NetRemote).
 
-If this plugin is useful to you and saves you time, consider supporting its development.
+[Quick start](#quick-start) · [Upgrade](#upgrading-from-21-or-earlier) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Release notes](CHANGELOG.md)
 
-👉 **Donate via PayPal:**  
-https://www.paypal.com/paypalme/boikedamhuis
+## Quick start
 
-Your support helps keep this plugin maintained and improved.
+You need a radio with FSAPI enabled and reachable from Homebridge. Check the [radio compatibility list](docs/radios.md) if you are unsure. The plugin requires Homebridge 1.6 or later and Node.js 18 or later. Use a Node.js release supported by your installed Homebridge version.
 
-# Homebridge Frontier Silicon Plugin
+1. In **Homebridge UI → Plugins**, search for `homebridge-frontier-silicon-plugin` and install it.
+2. Open **Plugin Settings**. In version 2.2 or later, add one platform entry per radio.
+3. Give each radio a unique name. Enter its IP address and FSAPI PIN. Many models use `1234` by default.
+4. Save, restart Homebridge and try the power switch in Apple Home. Add sources and presets once power control works.
 
-This Homebridge plugin adds basic but reliable HomeKit support for Frontier Silicon based internet radios using the native FSAPI interface.
-
-It focuses on stability, simplicity and long term maintainability.  
-Power control and volume control are supported, with safe polling and graceful error handling when a device is temporarily unreachable.
-
-This plugin is designed as a modern replacement for older Frontier Silicon Homebridge integrations.
-
-## Features
-
-- Power on and off control through HomeKit  
-- Volume control exposed as a HomeKit slider  
-- Direct FSAPI communication over HTTP  
-- No external or native dependencies  
-- Crash safe behaviour when the radio is offline  
-- Configurable polling interval  
-- Compatible with Raspberry Pi and other low power systems  
-
-## Requirements
-
-- Node.js version 18 or higher  
-- Homebridge version 1.6 or higher  
-- A Frontier Silicon based radio with FSAPI enabled  
-
-Most internet radios from brands such as Roberts, Ruark, Revo, Hama and similar use Frontier Silicon firmware and are compatible.
-
-## Tested and Compatible Radios
-
-This plugin is designed for radios based on the **Frontier Silicon FSAPI (NetRemote API)**.
-It has been tested or is known to work on a wide range of internet and DAB+ radios using this platform.
-
-### Known compatible brands and models (non-exhaustive)
-
-**Hama**
-- IR100
-- IR110
-- DIR3100 / DIR3110 series
-
-**Medion**
-- MD87180  
-- MD86988  
-- MD86955  
-- MD87528  
-
-**Roberts**
-- Stream 83i  
-- Stream 93i  
-
-**Ruark**
-- R2  
-- R5  
-
-**Revo**
-- SuperConnect  
-
-**Auna**
-- Connect 150  
-- Connect CD  
-- KR200  
-
-**TechniSat**
-- DIGITRADIO 350 IR  
-- DIGITRADIO 850  
-- VIOLA series  
-
-**Silvercrest (Lidl)**
-- SMRS18A1  
-- SMRS30A1  
-- SMRS35A1  
-- SIRD series  
-
-**Dual / Teufel**
-- Dual IR 3a  
-- Teufel 3sixty  
-
-### Important note
-
-This list is **not complete**.  
-Many internet and DAB+ radios use the same Frontier Silicon platform under different brand names.
-
-If your radio responds to the following URL:
-
-    http://<radio-ip>/fsapi/GET/netRemote.sys.info.friendlyName
-
-then it is very likely compatible with this plugin.
-
-If you successfully use this plugin with a radio that is not listed above, please consider opening an issue or pull request to help extend this list.
-
-
-## Installation
-
-### Recommended: Install via Homebridge UI
-
-This plugin can be installed and configured entirely through the **Homebridge Config UI X**.
-No manual JSON editing is required.
-
-1. Open the Homebridge UI in your browser
-2. Go to **Plugins**
-3. Search for **homebridge-frontier-silicon-plugin**
-4. Click **Install**
-5. Open **Plugin Settings** for Frontier Silicon Radio
-6. Add one platform entry per radio, with a unique name
-7. Fill in the required fields:
-   - Name
-   - IP address of the radio
-   - FSAPI PIN (default is usually `1234`)
-8. (Optional) Configure switch names, volume options, station presets and inputs via the UI
-9. Save the configuration and **restart Homebridge**
-
-After the restart, the radio and its controls will appear in the Apple Home app.
-
----
-
-## Upgrading from 2.1 or earlier
-
-Existing entries in `accessories` continue to work. To use the new platform settings, back up your config first. Move each radio entry from `accessories` to `platforms` and replace the key `accessory` with `platform`. Keep the same name, bridge, optional `uuid_base` and other settings. Do not configure the same radio in both places.
-
-Example entry in `platforms`:
+For manual setup, add this object to the existing `platforms` array in `config.json`. Replace the address and PIN with your own.
 
 ```json
 {
@@ -145,99 +28,84 @@ Example entry in `platforms`:
 }
 ```
 
-Replace the example IP and PIN with the values for your radio. An entry without an IP waits for configuration and adds no device.
+## Upgrading from 2.1 or earlier
 
-## HomeKit behaviour
+**Existing entries in `accessories` still work.** You can leave them there. To switch to the new platform settings, back up your configuration and follow these steps for each radio.
 
-- The radio power state appears as a Switch accessory  
-- Volume control is exposed as a separate slider using a Lightbulb Brightness characteristic  
-- Each configured station appears as a Switch, turning one on selects that preset
-- Each configured input appears as a Switch, turning one on switches the radio to that mode
+1. Move the entire radio object from `accessories` to `platforms`.
+2. Replace `"accessory": "frontier-silicon"` with `"platform": "frontier-silicon"`.
+3. Keep the same name, bridge, optional `uuid_base` and other settings. Check that the radio appears only once in the configuration.
+4. Restart Homebridge and check the radio in Apple Home before migrating another one.
 
-### Inputs
+## Sources and presets
 
-Inputs switch the radio between its modes, for example Internet radio, DAB, FM, Bluetooth or AUX.
-The modes and their numbering differ between radios, so the plugin writes the modes your radio reports to the Homebridge log on startup, as number, label and id:
+A **source** selects a mode such as DAB or Bluetooth. A **preset** recalls a station saved on the radio in the current mode. For example, select DAB first, then turn on the switch for your favourite DAB station.
 
-    Available modes on the radio: 0="Internet Radio" (IR), 1="Spotify" (Spotify), 3="Musikabspieler" (MP), 4="DAB" (DAB), 5="FM" (FM), 6="Bluetooth" (Bluetooth), 7="Auxiliary Input" (AUXIN)
-
-Use the id, the label or the number as the mode of an input (matching is case-insensitive):
+The following example replaces the minimal entry above. Use only modes your radio supports and change the preset numbers to match the radio.
 
 ```json
-"inputs": [
-  { "name": "Internet Radio", "mode": "IR" },
-  { "name": "DAB", "mode": "DAB" },
-  { "name": "AUX", "mode": "AUXIN" }
-]
+{
+  "platform": "frontier-silicon",
+  "name": "Kitchen Radio",
+  "ip": "192.168.1.50",
+  "pin": "1234",
+  "powerSwitchName": "Kitchen Power",
+  "volumeName": "Kitchen Volume",
+  "inputs": [
+    { "name": "Internet Radio", "mode": "IR" },
+    { "name": "Digital Radio", "mode": "DAB" },
+    { "name": "FM", "mode": "FM" },
+    { "name": "Bluetooth", "mode": "Bluetooth" },
+    { "name": "Auxiliary", "mode": "AUXIN" }
+  ],
+  "stations": [
+    { "name": "Morning News", "preset": 1 },
+    { "name": "Jazz", "preset": 2 }
+  ]
+}
 ```
 
-The id is the most reliable choice: labels depend on the radio model and its menu language (the example above is from a Roberts Stream 94i set to German), and the numbers differ between models.
+### Find the right mode
 
-The input switches behave as an exclusive selector, like the station switches.
-The current mode is read back from the radio on every poll, so changes made on the radio itself are reflected in HomeKit.
-When the mode changes, a previously selected station switch is turned off, because presets belong to a mode.
+Add at least one input, restart Homebridge and look for **Available modes on the radio** in the log. A radio might report `7="Auxiliary Input" (AUXIN)`. Use the ID `"AUXIN"`, the label `"Auxiliary Input"` or the key `"7"`. IDs and labels are case-insensitive. Prefer the ID because labels can change with language and numbers vary between models.
 
-If the radio becomes unreachable, HomeKit will continue to show the last known state.  
-Homebridge will not crash or hang.
+Homebridge checks the current mode on each poll when inputs are configured. Changing the mode clears the selected preset. The station switches remember the last preset selected through HomeKit. Changing stations on the radio itself may leave a different preset highlighted in Apple Home.
 
-When the radio becomes reachable again, the state is updated automatically.
+## Settings
 
-### Switch names
-
-Every switch is shown in the Home app with its own name: each station with its configured name, the power switch with the accessory name and the volume slider with the accessory name followed by "Volume".
-To give the power switch and the volume slider other names, set `powerSwitchName` and `volumeName`:
-
-```json
-"name": "Kitchen Radio",
-"powerSwitchName": "Radio",
-"volumeName": "Radio volume"
-```
-
-## How it works
-
-This plugin communicates directly with the Frontier Silicon FSAPI using HTTP requests.
-
-Power state  
-netRemote.sys.power
-
-Volume  
-netRemote.sys.audio.volume
-
-Input (mode)
-netRemote.sys.mode, netRemote.sys.caps.validModes
-
-All requests are executed with timeouts and error handling to ensure Homebridge stability.
+| Field | Default | What it does |
+| --- | --- | --- |
+| `name` | Required | Unique radio name in Apple Home. |
+| `ip` | Required | Radio IPv4 address. A platform without an address adds no device. |
+| `pin` | `"1234"` | FSAPI PIN. Keep it as a string to preserve leading zeroes. |
+| `pollIntervalSeconds` | `5` | Time between checks, from 2 to 120 seconds. |
+| `powerSwitchName` | Radio name | Custom label for the power switch. |
+| `volumeName` | Radio name + Volume | Custom label for the volume slider. |
+| `enableVolume` | `true` | Enable volume controls. |
+| `exposeSpeakerService` | `true` | Expose the HomeKit speaker service when volume is enabled. |
+| `exposeVolumeSlider` | `true` | Use a lightbulb brightness slider for volume in Apple Home. |
+| `inputs` | `[]` | One switch per source, with a `name` and `mode`. |
+| `stations` | `[]` | One switch per saved station, with a `name` and `preset` starting at 1. |
+| `autoPowerOnOnInput` | `true` | Power on before selecting a source. |
+| `autoPowerOnOnPreset` | `true` | Power on before selecting a station. |
 
 ## Troubleshooting
 
-The radio does not respond
+| Symptom | What to check |
+| --- | --- |
+| Radio is missing | Check the IP, PIN and network connection from the Homebridge host. Enable network control on the radio. |
+| Radio works only when already on | Look for a network standby or keep-network-connected option on the radio. |
+| Source switch returns to its previous state | Check the mode ID in the startup log and confirm that the radio accepts that source. |
+| Preset selects the wrong station | Select the correct source first. Use the preset number shown on the radio, starting at 1. |
+| Volume appears as a lamp | The slider uses a HomeKit lightbulb service. Set `exposeVolumeSlider` to `false` to hide it. |
+| State changes slowly | Wait one polling cycle. Lower `pollIntervalSeconds` for faster updates. Slow requests can cause a poll to be skipped. |
 
-- Check the IP address  
-- Verify the FSAPI PIN  
-- Make sure the radio is connected to the same network as Homebridge  
+FSAPI uses local HTTP and includes the radio PIN in requests. Keep the radio on a trusted network and remove PINs and private addresses from logs before sharing them.
 
-HomeKit does not update immediately
+## Development and support
 
-- Increase the polling interval  
-- Wait for the next poll cycle  
+Run `npm ci` and `npm test` to test with simulated radios. The plugin has no runtime npm dependencies. See [Contributing](CONTRIBUTING.md) for device reports and pull requests.
 
-Enable debug logging in Homebridge for more insight.
+[Report a bug](https://github.com/boikedamhuis/homebridge-frontier-silicon/issues/new) · [Report a security issue privately](https://github.com/boikedamhuis/homebridge-frontier-silicon/security/advisories/new) · [Support development via PayPal](https://www.paypal.com/paypalme/boikedamhuis)
 
-## Compatibility notes
-
-Some radios require FSAPI to be enabled in their settings menu.  
-Some models expose volume in a different range, but most work correctly with values from 0 to 100.
-
-If your radio behaves differently, feel free to open an issue.
-
-## Development
-
-This plugin is intentionally kept simple and dependency free.
-
-Run `npm ci` and `npm test` to check the platform, legacy accessories and FSAPI behaviour with simulated radios. HAP-NodeJS is only needed for development.
-
-Contributions and pull requests are welcome.
-
-## License
-
-MIT
+The plugin uses the MIT license declared in [package.json](package.json).
