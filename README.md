@@ -1,6 +1,7 @@
 # Frontier Silicon Radio for Homebridge
 
 [![npm version](https://img.shields.io/npm/v/homebridge-frontier-silicon-plugin)](https://www.npmjs.com/package/homebridge-frontier-silicon-plugin)
+[![Homebridge certification status](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/homebridge-frontier-silicon-plugin.json&style=flat)](https://github.com/homebridge/plugins/issues/914)
 [![Homebridge Checks](https://github.com/boikedamhuis/homebridge-frontier-silicon/actions/workflows/homebridge-checks.yml/badge.svg?branch=master)](https://github.com/boikedamhuis/homebridge-frontier-silicon/actions/workflows/homebridge-checks.yml)
 [![npm downloads](https://img.shields.io/npm/dm/homebridge-frontier-silicon-plugin)](https://www.npmjs.com/package/homebridge-frontier-silicon-plugin)
 
