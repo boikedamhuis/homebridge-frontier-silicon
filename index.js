@@ -18,6 +18,11 @@ function FrontierSiliconAccessory(log, config) {
   this.log = log;
 
   this.name = config.name || "Frontier Silicon Radio";
+
+  // Names of the power switch and the volume slider as shown in the Home app
+  this.powerSwitchName = String(config.powerSwitchName ?? "").trim() || this.name;
+  this.volumeName = String(config.volumeName ?? "").trim() || this.name + " Volume";
+
   this.ip = config.ip;
   this.pin = String(config.pin ?? "1234");
   this.pollIntervalSeconds = Number(config.pollIntervalSeconds ?? 5);
@@ -69,8 +74,8 @@ function FrontierSiliconAccessory(log, config) {
     .setCharacteristic(Characteristic.Model, "FSAPI Radio")
     .setCharacteristic(Characteristic.SerialNumber, this.ip || "unknown");
 
-  this.switchService = new Service.Switch(this.name);
-  setServiceName(this.switchService, this.name);
+  this.switchService = new Service.Switch(this.powerSwitchName);
+  setServiceName(this.switchService, this.powerSwitchName);
   this.switchService
     .getCharacteristic(Characteristic.On)
     .on("get", this.handleGetPower.bind(this))
@@ -95,8 +100,8 @@ function FrontierSiliconAccessory(log, config) {
     }
 
     if (this.exposeVolumeSlider) {
-      this.volumeSliderService = new Service.Lightbulb(this.name + " Volume");
-      setServiceName(this.volumeSliderService, this.name + " Volume");
+      this.volumeSliderService = new Service.Lightbulb(this.volumeName);
+      setServiceName(this.volumeSliderService, this.volumeName);
 
       this.volumeSliderService
         .getCharacteristic(Characteristic.On)
