@@ -167,15 +167,14 @@ FrontierSiliconAccessory.prototype.buildInputServices = function () {
 
 // Resolves the configured mode (number or label) of every input to an FSAPI mode key
 FrontierSiliconAccessory.prototype.resolveInputModeKeys = async function () {
+  // Resolve numeric keys even when a standby radio cannot return its mode list.
+  for (const entry of this.inputServices) {
+    if (/^\d+$/.test(entry.mode)) entry.modeKey = Number(entry.mode);
+  }
   const unresolved = this.inputServices.filter((i) => i.modeKey === null && !i.notFound);
   if (unresolved.length === 0) return;
 
   for (const entry of unresolved) {
-    if (/^\d+$/.test(entry.mode)) {
-      entry.modeKey = Number(entry.mode);
-      continue;
-    }
-
     // The mode list is fetched once, labels that do not match stay unresolved
     if (!this.validModes) this.validModes = await this.client.getValidModes();
     const modes = this.validModes;
@@ -228,7 +227,7 @@ FrontierSiliconAccessory.prototype.handleSetInput = async function (entry, turnO
   }
 
   if (entry.modeKey === null) {
-    callback(null);
+    callback(new Error("Input mode unavailable"));
     this.syncInputSwitchesFromModeKey(this.lastKnownModeKey);
     return;
   }
@@ -261,10 +260,9 @@ FrontierSiliconAccessory.prototype.handleSetInput = async function (entry, turnO
     callback(null);
   } catch (err) {
     this.log.warn("Input set failed.", toMsg(err));
-    callback(null);
-
     this.lastKnownModeKey = previousModeKey;
     this.syncInputSwitchesFromModeKey(previousModeKey);
+    callback(err);
   }
 };
 
@@ -548,8 +546,8 @@ FsApiClient.prototype.setVolume = async function (volume) {
 
 FsApiClient.prototype.getMode = async function () {
   const text = await this.fetchText("/fsapi/GET/netRemote.sys.mode");
-  const value = Number(parseFsapiValue(text));
-  if (!Number.isFinite(value)) throw new Error("Invalid mode response");
+  const value = parseFsapiValue(text);
+  if (!Number.isSafeInteger(value) || value < 0) throw new Error("Invalid mode response");
   return value;
 };
 
@@ -557,7 +555,9 @@ FsApiClient.prototype.setMode = async function (modeKey) {
   const m = Math.trunc(Number(modeKey));
   if (!Number.isFinite(m) || m < 0) throw new Error("Invalid mode key");
 
-  await this.fetchText("/fsapi/SET/netRemote.sys.mode?value=" + encodeURIComponent(String(m)));
+  const reply = await this.fetchText("/fsapi/SET/netRemote.sys.mode?value=" + encodeURIComponent(String(m)));
+  const status = reply.match(/<status>([^<]+)<\/status>/i);
+  if (status && status[1].trim() !== "FS_OK") throw new Error("Radio rejected input mode");
 };
 
 // Returns [{ key, id, label }] as reported by netRemote.sys.caps.validModes

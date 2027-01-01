@@ -134,8 +134,8 @@ After the restart, the radio and its controls will appear in the Apple Home app.
 
 - The radio power state appears as a Switch accessory  
 - Volume control is exposed as a separate slider using a Lightbulb Brightness characteristic  
-- Each configured station appears as a Switch, turning one on selects that preset  
-- Each configured input appears as a Switch, turning one on switches the radio to that mode  
+- Each configured station appears as a Switch, turning one on selects that preset
+- Each configured input appears as a Switch, turning one on switches the radio to that mode
 
 ### Inputs
 
@@ -186,7 +186,7 @@ netRemote.sys.power
 Volume  
 netRemote.sys.audio.volume
 
-Input (mode)  
+Input (mode)
 netRemote.sys.mode, netRemote.sys.caps.validModes
 
 All requests are executed with timeouts and error handling to ensure Homebridge stability.

@@ -4,14 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
-## [Unreleased]
+## [2.1.0] – 2027-01-01
 
 ### Added
 - Input switches to change the radio mode (e.g. Internet radio, DAB, AUX) via `netRemote.sys.mode`.
-- Inputs can be configured by mode label or numeric mode key. The modes reported by the radio (number, label and id) are logged on startup.
+- Inputs can be configured by mode ID, label or numeric mode key. The modes reported by the radio (number, label and id) are logged on startup.
 - The current mode is polled, so mode changes made on the radio are reflected in HomeKit.
 - New option `autoPowerOnOnInput` to power on the radio before switching the input.
-
 - New options `powerSwitchName` and `volumeName` to name the power switch and the volume slider in the Home app.
 
 ### Fixed
