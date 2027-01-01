@@ -7,25 +7,41 @@ module.exports = function (homebridge) {
   Service = homebridge.hap.Service;
   Characteristic = homebridge.hap.Characteristic;
 
-  homebridge.registerAccessory(
-    "homebridge-frontier-silicone",
-    "frontier-silicon",
-    FrontierSiliconAccessory
-  );
+  // The shared alias keeps the HomeKit identity when moving an existing radio.
+  homebridge.registerPlatform("frontier-silicon", FrontierSiliconPlatform);
+  homebridge.registerAccessory("frontier-silicon", FrontierSiliconAccessory);
 };
 
-function FrontierSiliconAccessory(log, config) {
+// One configured radio per static platform instance. The UI allows multiple entries.
+class FrontierSiliconPlatform {
+  constructor(log, config = {}, api) {
+    this.radios = [];
+    if (!config?.ip || typeof config.ip !== "string" || !config.ip.trim()) {
+      log.warn("Set the radio IP address in Homebridge to enable this platform.");
+      return;
+    }
+    const radio = new FrontierSiliconAccessory(log, config, api);
+    if (config.uuid_base) radio.uuid_base = config.uuid_base;
+    this.radios.push(radio);
+  }
+
+  accessories(callback) {
+    callback(this.radios);
+  }
+}
+
+function FrontierSiliconAccessory(log, config = {}, api) {
   this.log = log;
 
-  this.name = config.name || "Frontier Silicon Radio";
+  this.name = String(config.name || "").trim() || "Frontier Silicon Radio";
 
   // Names of the power switch and the volume slider as shown in the Home app
   this.powerSwitchName = String(config.powerSwitchName ?? "").trim() || this.name;
   this.volumeName = String(config.volumeName ?? "").trim() || this.name + " Volume";
 
-  this.ip = config.ip;
+  this.ip = typeof config.ip === "string" ? config.ip.trim() : "";
   this.pin = String(config.pin ?? "1234");
-  this.pollIntervalSeconds = Number(config.pollIntervalSeconds ?? 5);
+  this.pollIntervalSeconds = clampInt(Number(config.pollIntervalSeconds ?? 5), 2, 120);
 
   this.enableVolume = config.enableVolume !== false;
 
@@ -126,6 +142,10 @@ function FrontierSiliconAccessory(log, config) {
   }
 
   this.startPolling();
+  api?.once("shutdown", () => {
+    clearInterval(this.pollTimer);
+    this.client.shutdown.abort();
+  });
 }
 
 FrontierSiliconAccessory.prototype.buildInputServices = function () {
@@ -509,8 +529,18 @@ FrontierSiliconAccessory.prototype.startPolling = function () {
     // We keep station switch states based on the last selected presetKey via HomeKit
   };
 
-  tick();
-  this.pollTimer = setInterval(tick, intervalMs);
+  let polling = false;
+  const poll = async () => {
+    if (polling || this.client.shutdown.signal.aborted) return;
+    polling = true;
+    try {
+      await tick();
+    } finally {
+      polling = false;
+    }
+  };
+  poll();
+  this.pollTimer = setInterval(poll, intervalMs);
 };
 
 function FsApiClient({ ip, pin, log }) {
@@ -520,6 +550,7 @@ function FsApiClient({ ip, pin, log }) {
 
   this.baseUrl = "http://" + ip;
   this.timeoutMs = 2500;
+  this.shutdown = new AbortController();
 }
 
 FsApiClient.prototype.getPower = async function () {
@@ -580,7 +611,10 @@ FsApiClient.prototype.fetchText = async function (pathAndQuery) {
   const joiner = pathAndQuery.includes("?") ? "&" : "?";
   const url = this.baseUrl + pathAndQuery + joiner + "pin=" + encodeURIComponent(this.pin);
 
+  if (this.shutdown.signal.aborted) throw new Error("Radio stopped");
   const controller = new AbortController();
+  const cancel = () => controller.abort();
+  this.shutdown.signal.addEventListener("abort", cancel, { once: true });
   const t = setTimeout(() => controller.abort(), this.timeoutMs);
 
   try {
@@ -589,6 +623,7 @@ FsApiClient.prototype.fetchText = async function (pathAndQuery) {
     return await res.text();
   } finally {
     clearTimeout(t);
+    this.shutdown.signal.removeEventListener("abort", cancel);
   }
 };
 
@@ -683,8 +718,8 @@ function clampInt(n, min, max) {
 
 function toMsg(err) {
   if (!err) return "";
-  if (err instanceof Error) return err.message;
-  return String(err);
+  const message = err instanceof Error ? err.message : String(err);
+  return message.replace(/([?&]pin=)[^&\s]*/gi, "$1[redacted]");
 }
 
 function homekitToRadioVolume(homekitValue) {

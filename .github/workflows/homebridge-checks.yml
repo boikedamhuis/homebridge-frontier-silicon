@@ -1,0 +1,10 @@
+name: Homebridge Checks
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    uses: homebridge/plugins/.github/workflows/check-plugin.yml@latest
+    with:
+      install_cmd: npm ci --ignore-scripts
+      build_cmd: npm test

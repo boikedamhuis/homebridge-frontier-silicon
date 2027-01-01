@@ -4,10 +4,15 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const hap = require("hap-nodejs");
 const { On, ConfiguredName } = hap.Characteristic;
-let Radio;
+let Radio, Platform;
 require("../index")({
   hap,
-  registerAccessory(plugin, name, constructor) {
+  registerPlatform(name, constructor) {
+    assert.equal(name, require("../config.schema.json").pluginAlias);
+    Platform = constructor;
+  },
+  registerAccessory(name, constructor) {
+    assert.equal(name, "frontier-silicon");
     Radio = constructor;
   }
 });
@@ -110,4 +115,46 @@ test("a change on the radio is read back and clears the previous station", async
   assert.equal(r.inputServices[4].service.getCharacteristic(On).value, true);
   assert.equal(r.inputServices[1].service.getCharacteristic(On).value, false);
   assert.equal(r.stationServices[0].service.getCharacteristic(On).value, false);
+});
+
+const { EventEmitter } = require("node:events");
+const log = { warn() {}, info() {} };
+
+test("platform starts without a radio until settings are provided", () => {
+  for (const config of [undefined, {}, { ip: " " }]) {
+    new Platform(log, config, new EventEmitter()).accessories(radios => assert.deepEqual(radios, []));
+  }
+});
+
+test("multiple platforms and a legacy radio stop pending requests and timers", async t => {
+  const api = new EventEmitter();
+  const signals = [];
+  t.mock.method(global, "fetch", async (url, { signal }) => {
+    signals.push(signal);
+    return new Promise((resolve, reject) => {
+      signal.addEventListener("abort", () => reject(new Error("stopped")), { once: true });
+    });
+  });
+  const radios = [new Radio(log, { name: "Legacy", ip: "192.0.2.3" }, api)];
+  for (const name of ["Kitchen", "Office"]) {
+    const config = { name, ip: "192.0.2.1", uuid_base: name + "Id" };
+    new Platform(log, config, api).accessories(items => radios.push(...items));
+  }
+  api.emit("shutdown");
+  assert.deepEqual(radios.map(r => r.name), ["Legacy", "Kitchen", "Office"]);
+  assert.equal(radios[1].uuid_base, "KitchenId");
+  assert.equal(signals.length, 3);
+  assert.ok(signals.every(signal => signal.aborted));
+  await assert.rejects(radios[1].client.getPower(), /stopped/);
+});
+
+test("invalid addresses never expose the PIN in log messages", async () => {
+  const warnings = [];
+  const api = new EventEmitter();
+  const r = new Radio({ warn: (...args) => warnings.push(args.join(" ")), debug() {} },
+    { ip: "bad host", pin: "925314" }, api);
+  await r.logAvailableModes();
+  api.emit("shutdown");
+  assert.ok(warnings.length);
+  assert.ok(warnings.every(w => !w.includes("925314")));
 });

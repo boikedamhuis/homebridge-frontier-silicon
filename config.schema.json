@@ -1,6 +1,6 @@
 {
   "pluginAlias": "frontier-silicon",
-  "pluginType": "accessory",
+  "pluginType": "platform",
   "singular": false,
   "headerDisplay": "Frontier Silicon FSAPI radios",
   "footerDisplay": "Presets must be saved on the radio first. The plugin switches between preset numbers.",
@@ -29,12 +29,13 @@
       "ip": {
         "title": "IP Address",
         "type": "string",
-        "default": "192.168.1.50",
+        "placeholder": "192.168.1.50",
         "description": "The IP address of the radio on your network.",
         "pattern": "^(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)$"
       },
       "pin": {
-        "title": "FSAPI PIN", 
+        "title": "FSAPI PIN",
+        "format": "password",
         "type": "string",
         "default": "1234",
         "description": "FSAPI PIN for the radio. Default is usually 1234."

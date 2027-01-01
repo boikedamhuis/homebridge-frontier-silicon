@@ -1,6 +1,6 @@
 {
   "name": "homebridge-frontier-silicon-plugin",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Homebridge plugin for Frontier Silicon (FSAPI / NetRemote) based internet and DAB+ radios",
   "displayName": "Frontier Silicon Radio",
   "keywords": [
@@ -12,7 +12,8 @@
     "dab",
     "dab+",
     "undok",
-    "reciva"
+    "reciva",
+    "supports-hap"
   ],
   "homepage": "https://github.com/boikedamhuis/homebridge-frontier-silicon#readme",
   "repository": {
@@ -49,6 +50,12 @@
     "accessories": [
       {
         "accessory": "frontier-silicon",
+        "name": "Frontier Silicon Radio"
+      }
+    ],
+    "platforms": [
+      {
+        "platform": "frontier-silicon",
         "name": "Frontier Silicon Radio"
       }
     ]

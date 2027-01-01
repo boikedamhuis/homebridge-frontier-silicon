@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [2.2.0] – 2027-01-01
+
+- Add a static Homebridge platform for each configured radio. Legacy accessory entries remain supported.
+- Stop polling and cancel pending requests on shutdown. Skip overlapping polls on slow networks.
+- Redact the FSAPI PIN in request errors and declare HomeKit support in package metadata.
+
 ## [2.1.0] – 2027-01-01
 
 ### Added

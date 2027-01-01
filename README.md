@@ -117,8 +117,8 @@ No manual JSON editing is required.
 2. Go to **Plugins**
 3. Search for **homebridge-frontier-silicon-plugin**
 4. Click **Install**
-5. After installation, go to **Settings → Accessories**
-6. Add a new accessory and select **Frontier Silicon Radio**
+5. Open **Plugin Settings** for Frontier Silicon Radio
+6. Add one platform entry per radio, with a unique name
 7. Fill in the required fields:
    - Name
    - IP address of the radio
@@ -129,6 +129,23 @@ No manual JSON editing is required.
 After the restart, the radio and its controls will appear in the Apple Home app.
 
 ---
+
+## Upgrading from 2.1 or earlier
+
+Existing entries in `accessories` continue to work. To use the new platform settings, back up your config first. Move each radio entry from `accessories` to `platforms` and replace the key `accessory` with `platform`. Keep the same name, bridge, optional `uuid_base` and other settings. Do not configure the same radio in both places.
+
+Example entry in `platforms`:
+
+```json
+{
+  "platform": "frontier-silicon",
+  "name": "Kitchen Radio",
+  "ip": "192.168.1.50",
+  "pin": "1234"
+}
+```
+
+Replace the example IP and PIN with the values for your radio. An entry without an IP waits for configuration and adds no device.
 
 ## HomeKit behaviour
 
@@ -217,15 +234,10 @@ If your radio behaves differently, feel free to open an issue.
 
 This plugin is intentionally kept simple and dependency free.
 
-Possible future improvements include
-
-- Platform plugin support  
-- Homebridge UI configuration schema  
-- Preset or station switching  
-- Mute support  
+Run `npm ci` and `npm test` to check the platform, legacy accessories and FSAPI behaviour with simulated radios. HAP-NodeJS is only needed for development.
 
 Contributions and pull requests are welcome.
 
 ## License
 
-ISC License
+MIT
